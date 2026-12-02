@@ -10,7 +10,32 @@
     <title>Infinity Game of Life</title>
   </head>
   <body>
-    <canvas class="game-world"></canvas>
-    <script src="./app.js"></script>
+    <main class="wrapper">
+      <p class="fps-counter">loading fps</p>
+      <svg
+        class="fullscreen-btn"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <!-- Top-left corner -->
+        <path class="corner" d="M8 3H5a2 2 0 0 0-2 2v3" />
+        <!-- Top-right corner -->
+        <path class="corner" d="M16 3h3a2 2 0 0 1 2 2v3" />
+        <!-- Bottom-left corner -->
+        <path class="corner" d="M8 21H5a2 2 0 0 1-2-2v-3" />
+        <!-- Bottom-right corner -->
+        <path class="corner" d="M16 21h3a2 2 0 0 0 2-2v-3" />
+      </svg>
+
+      <canvas class="game-world"></canvas>
+    </main>
+    <script type="module" src="./app.js"></script>
   </body>
 </html>
