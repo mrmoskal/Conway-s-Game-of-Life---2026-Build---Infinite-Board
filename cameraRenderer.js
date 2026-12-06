@@ -113,6 +113,27 @@ export function fullscreenToggle(canvas, gridRenderStyleConfig) {
   resizeCanvas(canvas, gridRenderStyleConfig.gridIsFullScreen);
 }
 
+function renderIndevidualCell(
+  canvasContext,
+  posX,
+  posY,
+  scaledCellWidth,
+  scaledCellHeight,
+  gridConfig,
+  gridRenderStyleConfig,
+  cameraData,
+) {
+  // render a single cell on the grid.
+  canvasContext.fillStyle = gridRenderStyleConfig.cellColor;
+  canvasContext.fillRect(posX, posY, scaledCellWidth, scaledCellHeight);
+
+  if (gridRenderStyleConfig.cellIsBorder) {
+    canvasContext.strokeStyle = gridRenderStyleConfig.cellBorderColor;
+    canvasContext.lineWidth = 1;
+    canvasContext.strokeRect(posX, posY, scaledCellWidth, scaledCellHeight);
+  }
+}
+
 export function render(
   canvas,
   canvasContext,
@@ -122,11 +143,45 @@ export function render(
   cameraData,
 ) {
   // draw render on canvas for each frame.
-  canvasContext.clearRect(0, 0, canvas.width, canvas.height);
+  canvasContext.clearRect(0, 0, canvas.width, canvas.height); // clear grid from previuos data.
 
-  const { gridIsShowLines } = gridRenderStyleConfig;
+  // draw cells based on cell x&y possition (calculated to aggust to cell size):
   const { width: scaledCellWidth, height: scaledCellHeight } =
-    cellScaleCorrection(gridConfig, cameraData);
+    cellScaleCorrection(gridConfig, cameraData); // recalculate cell size based on level of camera in/out zoom.
+
+  // set camera render boundery.
+  const renderStartX = Math.floor(-cameraData.x / scaledCellWidth),
+    renderStartY = Math.floor(-cameraData.y / scaledCellHeight),
+    renderEndX = Math.ceil((canvas.width - cameraData.x) / scaledCellWidth),
+    renderEndY = Math.ceil((canvas.height - cameraData.y) / scaledCellHeight);
+
+  // draw cells inside camera offset:
+  positionsGrid.forEach((cellRow) => {
+    if (cellRow.x < renderStartX || cellRow.x > renderEndX) return;
+    cellRow["cells"].forEach((cell) => {
+      if (cell.y < renderStartY || cell.y > renderEndY) return;
+      const recalcCellX = cellRow.x * scaledCellWidth + cameraData.x,
+        recalcCellY = cell.y * scaledCellHeight + cameraData.y;
+
+      // debug -->
+      // console.log(
+      //   `x: ${cellRow.x}, y: ${cell.y} ==> recalc: (${recalcCellX}, ${recalcCellY})`,
+      // );
+      renderIndevidualCell(
+        canvasContext,
+        recalcCellX,
+        recalcCellY,
+        scaledCellWidth,
+        scaledCellHeight,
+        gridConfig,
+        gridRenderStyleConfig,
+        cameraData,
+      );
+    });
+  });
+
+  // draw a grid - for visually seperating cells based on position:
+  const { gridIsShowLines } = gridRenderStyleConfig;
   if (gridIsShowLines) {
     drawGridLines(
       canvas,
@@ -173,6 +228,7 @@ export function renderLoop(
         cameraData,
       );
       prevTime = currentTime;
+      // console.log(`x:${cameraData.x}, y:${cameraData.y}`); // debug.
     }
     requestAnimationFrame(renderFrame); // make render recursive.
   };

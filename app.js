@@ -25,7 +25,12 @@ function fullscreenToggleAnim() {
 
 function main(canvas, canvasContext) {
   const { gridConfig, gridRenderStyleConfig, rendererCameraData } = renderer;
-  const cellPosDataGrid = []; // TODO: implement logic.
+  const cellPosDataGrid = [
+    { x: 0, cells: [{ y: -8 }, { y: 0 }, { y: 4 }] },
+    { x: 99, cells: [{ y: -1 }, { y: 0 }, { y: 1 }] },
+    { x: 100, cells: [{ y: -1 }, { y: 0 }, { y: 1 }] },
+    { x: 101, cells: [{ y: -1 }, { y: 0 }, { y: 1 }] },
+  ]; // TODO: implement logic.
 
   renderer.default(
     canvas,
