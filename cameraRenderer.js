@@ -41,7 +41,7 @@ export const rendererCameraData = {
   // frame rate config
   fps: 60,
   fpsMults: [0.25, 0.5, 1, 2, 4],
-  fpsMultIndex: 2, // default fps multiplier -> set to default fps (aka: 1mult).
+  fpsMultIndex: 3, // default fps multiplier -> set to default fps (aka: 1mult).
 
   // live fps tracking
   liveFps: { value: 0, lastTime: null },
@@ -196,7 +196,7 @@ export function render(
 export function renderLoop(
   canvas,
   canvasContext,
-  positionsGrid,
+  getPositionsGrid, // function
   gridConfig,
   gridRenderStyleConfig,
   cameraData,
@@ -219,6 +219,7 @@ export function renderLoop(
       }
       liveFps.lastTime = currentTime;
 
+      const positionsGrid = getPositionsGrid();
       render(
         canvas,
         canvasContext,
@@ -287,7 +288,7 @@ export function initWindowEventListeners(
   }); // render after ajusting on window resize.
 }
 
-export default function cameraLogicFull(
+export function cameraLogicFull(
   canvas,
   canvasContext,
   positionsGrid,
