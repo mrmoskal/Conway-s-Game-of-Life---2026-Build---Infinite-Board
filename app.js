@@ -184,24 +184,34 @@ function main(canvas, canvasContext) {
     .initPopulation(cellPosDataGrid)
     .sort();
 
+  // population getters & setters
+  const getPopulation = () => gameOfLifePopulation;
+  const getPopulationCols = () => gameOfLifePopulation.cols;
+  const setPopulation = (value) => (gameOfLifePopulation = value);
+
   renderer.cameraLogicFull(
     canvas,
     canvasContext,
-    () => gameOfLifePopulation.cols,
+    getPopulationCols,
     gridConfig,
     gridRenderStyleConfig,
     rendererCameraData,
   );
 
+  // GOL loop
+  const fpsDataWrapper = {
+    fps: () => renderer.rendererCameraData.fps,
+    fpsMults: renderer.rendererCameraData.fpsMults, // preset values that don't update
+    fpsMultIndex: () => renderer.rendererCameraData.fpsMultIndex,
+    isRendering: () => renderer.rendererCameraData.isRendering,
+  };
+  logic.generationLoop(getPopulation, setPopulation, fpsDataWrapper);
+
   // handle fps showcase and control
-  const { liveFps } = rendererCameraData;
+  const { liveFps } = renderer.rendererCameraData;
   const fpsShowcaseInterval = setInterval(() => {
     fpsCounter.textContent = `${liveFps.value}fps`;
   }, 50);
-
-  const gameOfLifeLoop = setInterval(() => {
-    gameOfLifePopulation = gameOfLifePopulation.nextGeneration();
-  }, 10);
 
   // handle fullscreen toggling
   fullscreenBtn.addEventListener("click", () => {

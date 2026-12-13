@@ -156,3 +156,35 @@ export const population = () => {
     },
   };
 };
+
+function setNextPopulation(
+  getPopulation, // a getter function for given population
+  setPopulation, // a setter function for given population
+) {
+  // set the next generation population
+  const currGeneration = getPopulation();
+  setPopulation(currGeneration.nextGeneration());
+}
+
+export function generationLoop(
+  getPopulation, // a getter function for given population
+  setPopulation, // a setter function for given population
+  fpsData, // object of FPS limt data
+) {
+  // the loop handler for the generation lopping in game of life
+  let prevTime = performance.now();
+  const gameOfLifeLoop = setInterval(() => {
+    const { fps, fpsMults, fpsMultIndex, isRendering } = {
+      fps: fpsData.fps(),
+      fpsMults: fpsData.fpsMults, // preset values that don't update - not getter function
+      fpsMultIndex: fpsData.fpsMultIndex(),
+      isRendering: fpsData.isRendering(),
+    }; // wrapper that passes fps data for rendering under current fps restrictions
+    const frameRenderDuration = 1000 / (fps * fpsMults[fpsMultIndex]);
+
+    const currentTime = performance.now();
+    if (prevTime + frameRenderDuration <= currentTime && isRendering) {
+      setNextPopulation(getPopulation, setPopulation);
+    }
+  }, 0);
+}

@@ -196,13 +196,12 @@ export function render(
 export function renderLoop(
   canvas,
   canvasContext,
-  getPositionsGrid, // function
+  getPositionsGrid, // getter function for getting updated position grid
   gridConfig,
   gridRenderStyleConfig,
   cameraData,
 ) {
   // render frames based on fps config
-
   let prevTime = performance.now();
   const renderFrame = () => {
     const { fps, fpsMults, fpsMultIndex, liveFps } = cameraData;
